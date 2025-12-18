@@ -143,3 +143,22 @@ func DecryptRC5(cipher string, key string) (string, error) {
 
 	return string(out), nil
 }
+
+func (r *RC5) EncryptBlockBytes(block, key []byte) ([]byte, error) {
+	if len(block) != 8 || len(key) != 16 {
+		return nil, errors.New("invalid block or key size")
+	}
+
+	S := r.expandKey(key)
+
+	A := binary.LittleEndian.Uint32(block[0:4])
+	B := binary.LittleEndian.Uint32(block[4:8])
+
+	A, B = r.encryptBlock(A, B, S)
+
+	out := make([]byte, 8)
+	binary.LittleEndian.PutUint32(out[0:4], A)
+	binary.LittleEndian.PutUint32(out[4:8], B)
+
+	return out, nil
+}

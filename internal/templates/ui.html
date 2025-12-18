@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Шифрование</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 800px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 0;
+        text-align: center;
+    }
+    form > * {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+    select, textarea, input {
+        padding: 10px;
+        font-size: 14px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+    textarea {
+        resize: vertical;
+    }
+    .buttons {
+        display: flex;
+        gap: 10px;
+    }
+    button {
+        flex: 1;
+        padding: 10px;
+        font-size: 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #1976d2;
+        color: #fff;
+    }
+    button:hover {
+        background: #1565c0;
+    }
+    .danger {
+        background: #d32f2f;
+    }
+    .danger:hover {
+        background: #b71c1c;
+    }
+    .result {
+        margin-top: 20px;
+    }
+    pre {
+        background: #f1f1f1;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Методы шифрования</h2>
+
+<form method="POST">
+    <select name="cipher" onchange="this.form.submit()">
+        <option value="caesar" {{if eq .Cipher "caesar"}}selected{{end}}>Цезарь</option>
+        <option value="vigenere" {{if eq .Cipher "vigenere"}}selected{{end}}>Виженер</option>
+        <option value="rc5block" {{if eq .Cipher "rc5block"}}selected{{end}}>RC5 (блочный)</option>
+        <option value="rc5stream" {{if eq .Cipher "rc5stream"}}selected{{end}}>RC5 (поточный)</option>
+        <option value="rsa" {{if eq .Cipher "rsa"}}selected{{end}}>RSA</option>
+        <option value="rc5hash" {{if eq .Cipher "rc5hash"}}selected{{end}}>RC5 Hash</option>
+    </select>
+
+    <textarea name="text" rows="5" placeholder="Введите текст..."></textarea>
+
+    {{if eq .Cipher "caesar"}}
+        <input name="key" placeholder="Сдвиг (число)">
+    {{else if eq .Cipher "vigenere"}}
+        <input name="key" placeholder="Ключ (строка)">
+    {{else if eq .Cipher "rc5block"}}
+        <input name="key" placeholder="Ключ (16 байт)">
+    {{else if eq .Cipher "rc5stream"}}
+        <input name="key" placeholder="Ключ (16 байт)">
+    {{else if eq .Cipher "rc5hash"}}
+    {{end}}
+
+    <div class="buttons">
+        <button name="action" value="enc">Зашифровать</button>
+        <button name="action" value="dec">Расшифровать</button>
+        {{if eq .Cipher "caesar"}}
+            <button class="danger" name="action" value="break">Взломать</button>
+        {{end}}
+    </div>
+</form>
+
+{{if .Result}}
+<div class="result">
+    <h3>Результат</h3>
+    <pre>{{.Result}}</pre>
+</div>
+{{end}}
+
+</div>
+</body>
+</html>

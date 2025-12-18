@@ -104,9 +104,10 @@ func (r *RSACipher) GenerateKeys(bits int) {
 	r.PrivateD = d
 }
 
-func EncryptRSA(text string) (string, error) {
-	rsa := &RSACipher{}
-	rsa.GenerateKeys(64)
+func EncryptRSA(text string, rsa *RSACipher) (string, error) {
+	if rsa.PublicE == nil {
+		rsa.GenerateKeys(64)
+	}
 
 	data := []byte(text)
 	var encrypted []string
@@ -143,4 +144,31 @@ func DecryptRSA(ciphertext string, rsa *RSACipher) (string, error) {
 	}
 
 	return string(out), nil
+}
+
+func (r *RSACipher) PublicKey() (*big.Int, *big.Int) {
+	return r.PublicE, r.N
+}
+
+func (r *RSACipher) PrivateKey() (*big.Int, *big.Int) {
+	return r.PrivateD, r.N
+}
+
+func (r *RSACipher) KeysInfo() string {
+	e, n := r.PublicKey()
+	d, _ := r.PrivateKey()
+
+	return fmt.Sprintf(
+		"=== RSA КЛЮЧИ ===\n"+
+			"Публичный ключ:\n"+
+			"  e = %s\n"+
+			"  n = %s\n"+
+			"  |n| = %d бит\n\n"+
+			"Закрытый ключ:\n"+
+			"  d = %s\n",
+		e.String(),
+		n.String(),
+		n.BitLen(),
+		d.String(),
+	)
 }

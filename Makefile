@@ -1,3 +1,3 @@
 ## Полный запуск проекта 
 run:
-	go run ../internal/cmd/main.go
+	go run ./internal/cmd/main.go
